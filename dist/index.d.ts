@@ -1,3 +1,4 @@
+type CommandShell = 'auto' | 'cmd' | 'powershell' | 'posix';
 interface DbConfig {
     driver?: string;
     host?: string;
@@ -15,18 +16,27 @@ interface ExportOptions {
 }
 interface ReportServiceOptions {
     jasperBinaryPath?: string;
+    javaPath?: string;
     basePath?: string;
 }
 declare class ReportService {
-    private jasperPath;
+    private jasperTarget;
+    private useJavaJar;
+    private javaBin;
     constructor(options?: ReportServiceOptions);
+    private buildInvocation;
+    private buildProcessArgs;
     private checkJava;
     private compileJrxml;
     /** 🔹 Builder export dengan chaining */
     export(options: ExportOptions): {
-        command(): Promise<string>;
+        /**
+         * Generate command string untuk copy-paste ke terminal.
+         * @param shell Default `'auto'` (`'powershell'` di Windows, `'posix'` di Linux/macOS).
+         */
+        command(shell?: CommandShell): Promise<string>;
         run(): Promise<string>;
     };
 }
 
-export { type DbConfig, type ExportOptions, ReportService, type ReportServiceOptions, ReportService as default };
+export { type CommandShell, type DbConfig, type ExportOptions, ReportService, type ReportServiceOptions, ReportService as default };
